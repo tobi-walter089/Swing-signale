@@ -34,7 +34,7 @@ def wiki(url, cols, suffix=""):
             out = []
             for tk, n in zip(t[col].astype(str), t[nm].astype(str)):
                 tk = tk.strip()
-                tk = (tk if tk.endswith(suffix) else tk + suffix) if suffix else tk.replace(".", "-")
+                tk = (tk if "." in tk else tk + suffix) if suffix else tk.replace(".", "-")
                 out.append((tk, n))
             return out
     except Exception as e:
@@ -49,7 +49,7 @@ def load_universe():
     uni = wiki("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", ["Symbol"])
     uni += wiki("https://en.wikipedia.org/wiki/Nasdaq-100", ["Ticker"])
     uni += wiki("https://en.wikipedia.org/wiki/DAX", ["Ticker"], ".DE")
-    uni += [(f"{c}-USD", c) for c in CRYPTO]
+    uni += [(f"{c}-USD" if c != "UNI" else "UNI7083-USD", c) for c in CRYPTO]
     return list(dict(uni).items())
 
 
