@@ -68,6 +68,7 @@ var D = null, F = {sig: "ALL", typ: "ALL", q: "", clean: false};
 var $ = function (s) { return document.querySelector(s); };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
 function num(n, d) { return Number(n).toLocaleString("de-DE", {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}); }
+function m(n, c) { return num(n, n >= 10 ? 2 : 4) + (c === "EUR" ? " €" : c === "USD" ? " $" : ""); }
 function pc(n) { return '<span class="' + (n >= 0 ? "pos" : "neg") + '">' + (n >= 0 ? "+" : "") + num(n, 2) + " %</span>"; }
 
 function load(txt) {
@@ -112,13 +113,13 @@ function render() {
     var left = i.score >= 0 ? 50 : 50 + i.score / 2, w = Math.abs(i.score) / 2;
     var col = i.score >= 0 ? "var(--buy)" : "var(--sell)";
     return '<div class="card"><div class="top"><div><div class="nm">' + esc(i.name) + '</div><div class="tk">' + esc(i.ticker) + ", " + esc(i.type) + "</div></div>" +
-      '<div class="r"><span class="badge ' + i.signal + '">' + i.signal + "</span><div>" + num(i.price, 2) + " " + pc(i.chg1d) + "</div></div></div>" +
+      '<div class="r"><span class="badge ' + i.signal + '">' + i.signal + "</span><div>" + m(i.price, i.cur) + " " + pc(i.chg1d) + "</div></div></div>" +
       '<div class="bar"><i style="left:' + left + "%;width:" + w + "%;background:" + col + '"></i></div>' +
       '<div class="tags">Score ' + (i.score > 0 ? "+" : "") + i.score + ": " + esc(i.reasons.join(", ")) + "</div>" +
       (i.warnings && i.warnings.length ? '<div class="warn">⚠ ' + i.warnings.map(esc).join("<br>⚠ ") + "</div>" : "") +
       '<div class="det"><div><b>RSI</b>' + i.rsi + "</div><div><b>ADX</b>" + i.adx + "</div><div><b>Stochastik</b>" + i.stoch + "</div>" +
       "<div><b>CCI</b>" + i.cci + "</div><div><b>Bollinger %B</b>" + num(i.bbpb, 2) + "</div><div><b>ATR</b>" + num(i.atr_pct, 1) + " %</div>" +
-      "<div><b>Volumen</b>" + num(i.volx, 1) + "x</div><div><b>Stop</b>" + num(i.stop, 2) + "</div><div><b>Ziel</b>" + num(i.target, 2) + "</div>" +
+      "<div><b>Volumen</b>" + num(i.volx, 1) + "x</div><div><b>Stop</b>" + m(i.stop, i.cur) + "</div><div><b>Ziel</b>" + m(i.target, i.cur) + "</div>" +
       "<div><b>5 Tage</b>" + pc(i.chg5d) + '</div><div class="btw"><b>Backtest dieses Werts (gleiche Richtung)</b>' + bs(i.bt) + "</div></div></div>";
   }).join("") || '<div class="empty">Keine Treffer für diesen Filter.</div>';
 }
