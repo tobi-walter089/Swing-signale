@@ -1,8 +1,7 @@
 name: Scan
 on:
   schedule:
-    - cron: "30 6 * * 1-5"    # Vorbörse (UTC): Tagesplan
-    - cron: "30 21 * * 1-5"   # nach US-Börsenschluss
+    - cron: "15 */3 * * *"    # alle 3 Stunden (UTC), auch am Wochenende wegen Krypto
   workflow_dispatch:           # manueller Start per Knopf
 permissions:
   contents: write
