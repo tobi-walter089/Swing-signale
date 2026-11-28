@@ -208,12 +208,30 @@ def analyse(d):
         elif bt["avg"] < 0:
             W.append("Backtest: Signale dieser Art waren bei diesem Wert im Schnitt Verlustgeschäfte")
 
-    res = dict(price=round(P, 2), chg1d=round(chg1d, 2), chg5d=round(X(r5) * 100, 2), score=int(round(S)), signal=sig,
+    res = dict(price=P, chg1d=round(chg1d, 2), chg5d=round(X(r5) * 100, 2), score=int(round(S)), signal=sig,
                rsi=int(round(R)), adx=int(round(X(adx))), stoch=int(round(X(k))), cci=int(round(X(cci))),
                bbpb=round(X(pb), 2), atr_pct=round(AT / P * 100, 2), volx=round(float(X(vr)) if np.isfinite(X(vr)) else 0, 1),
-               reasons=top, stop=round(P - dr * STOP_ATR * AT, 2), target=round(P + dr * TARGET_ATR * AT, 2),
+               reasons=top, stop=P - dr * STOP_ATR * AT, target=P + dr * TARGET_ATR * AT,
                bt=bt, warnings=W)
     return res, trades
+
+
+EUR_SUFFIX = (".DE", ".PA", ".AS", ".MI", ".MC", ".F", ".BR", ".HE", ".VI", ".LS", ".IR")
+
+
+def currency(t):
+    if "." not in t:
+        return "USD"          # US-Aktien und Krypto (-USD)
+    return "EUR" if t.endswith(EUR_SUFFIX) else ""
+
+
+def eur_per_usd():
+    try:
+        d = yf.download("EURUSD=X", period="5d", progress=False, auto_adjust=True)
+        return 1 / float(d["Close"].squeeze().dropna().iloc[-1])
+    except Exception as e:
+        print("Wechselkurs-Fehler, Kurse bleiben in USD:", e)
+        return None
 
 
 def earnings_warning(t):
@@ -240,6 +258,8 @@ def notify(text):
 
 def run():
     names = dict(load_universe())
+    fx = eur_per_usd()
+    print(f"Wechselkurs: 1 USD = {fx:.4f} EUR" if fx else "Kein Wechselkurs, USD-Werte bleiben in USD")
     print(f"Scanne {len(names)} Instrumente ...")
     items, allt = [], {1: [], -1: []}
     for t, d in fetch(list(names)):
@@ -250,6 +270,13 @@ def run():
             continue
         if r:
             r.update(ticker=t, name=names[t], type="Krypto" if t.endswith("-USD") else "Aktie")
+            cur, f = currency(t), 1.0
+            if cur == "USD" and fx:
+                cur, f = "EUR", fx
+            nd = 2 if r["price"] * f >= 10 else 4
+            for k_ in ("price", "stop", "target"):
+                r[k_] = round(r[k_] * f, nd)
+            r["cur"] = cur
             if r["type"] == "Krypto":
                 r["warnings"].append("Krypto: sehr volatil; Verfügbarkeit und Kosten bei Trade Republic prüfen")
             items.append(r)
@@ -273,7 +300,7 @@ def run():
         "items": items}
     with open("results.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
-    fmt = lambda i: (f"{i['signal']}: {i['name']} ({i['ticker']}) {i['price']} | Score {i['score']:+d} | Stop {i['stop']} Ziel {i['target']}"
+    fmt = lambda i: (f"{i['signal']}: {i['name']} ({i['ticker']}) {i['price']} {i['cur']} | Score {i['score']:+d} | Stop {i['stop']} Ziel {i['target']}"
                      + (f" | Backtest {i['bt']['win']} % Treffer" if i["bt"]["n"] else "") + (f" | ⚠ {len(i['warnings'])}" if i["warnings"] else ""))
     buy = [i for i in items if i["signal"] == "KAUFEN"][:5]
     sell = [i for i in items if i["signal"] == "VERKAUFEN"][:5]
