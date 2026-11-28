@@ -4,10 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Swing-Signale</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--tx:#10151c;--mu:#667085;--bd:#e3e6eb;--buy:#0b8a4b;--sell:#cf2638;--hold:#8a6d1c;--acc:#1f3a8a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--card:#161b22;--tx:#e8ecf2;--mu:#8b95a5;--bd:#262d38;--buy:#3ddc84;--sell:#ff6b7a;--hold:#e3b341;--acc:#8fb0ff;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d1117;--card:#161b22;--tx:#e8ecf2;--mu:#8b95a5;--bd:#262d38;--buy:#3ddc84;--sell:#ff6b7a;--hold:#e3b341;--acc:#8fb0ff;color-scheme:dark}
+:root{--bg:#f4f5f7;--card:#fff;--tx:#10151c;--mu:#667085;--bd:#e3e6eb;--buy:#0b8a4b;--sell:#cf2638;--hold:#8a6d1c;--acc:#1f3a8a;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--card:#161b22;--tx:#e8ecf2;--mu:#8b95a5;--bd:#262d38;--buy:#3ddc84;--sell:#ff6b7a;--hold:#e3b341;--acc:#8fb0ff;--on:#0d1117;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1117;--card:#161b22;--tx:#e8ecf2;--mu:#8b95a5;--bd:#262d38;--buy:#3ddc84;--sell:#ff6b7a;--hold:#e3b341;--acc:#8fb0ff;--on:#0d1117;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -27,10 +32,22 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--bd);borde
 .top{display:flex;justify-content:space-between;gap:10px}
 .nm{font-weight:650}.tk{color:var(--mu);font-size:12px}
 .r{text-align:right;font-variant-numeric:tabular-nums}
-.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;border:1px solid currentColor}
+.badge{font-size:13px;font-weight:800;letter-spacing:.02em;padding:5px 10px;border-radius:8px;display:inline-block;margin-bottom:4px}
+.badge.KAUFEN{background:var(--buy);color:var(--on)}
+.badge.VERKAUFEN{background:var(--sell);color:var(--on)}
+.badge.HALTEN{background:var(--bd);color:var(--mu)}
+.card.s-KAUFEN{border-left:6px solid var(--buy)}
+.card.s-VERKAUFEN{border-left:6px solid var(--sell)}
+.card.s-HALTEN{opacity:.65}
+.lv{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 2px;font-size:13px;color:var(--mu)}
+.lv b{color:var(--tx)}
+.chip[data-k="KAUFEN"]{border-color:var(--buy);color:var(--buy)}
+.chip[data-k="VERKAUFEN"]{border-color:var(--sell);color:var(--sell)}
+.chip.on[data-k="KAUFEN"]{background:var(--buy);color:var(--on)}
+.chip.on[data-k="VERKAUFEN"]{background:var(--sell);color:var(--on)}
 .KAUFEN{color:var(--buy)}.VERKAUFEN{color:var(--sell)}.HALTEN{color:var(--hold)}
 .pos{color:var(--buy)}.neg{color:var(--sell)}
-.bar{position:relative;height:6px;border-radius:3px;background:var(--bd);margin:10px 0 8px}
+.bar{position:relative;height:10px;border-radius:5px;background:var(--bd);margin:10px 0 8px}
 .bar i{position:absolute;top:0;bottom:0;border-radius:3px}
 .bar:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mu)}
 .tags{color:var(--mu);font-size:12.5px}
@@ -50,7 +67,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--bd);borde
 <body>
 <main>
   <h1>Swing-Signale</h1>
-  <div class="sub" id="sub">Haltedauer 1 bis 10 Tage</div>
+  <div class="sub" id="sub">Haltedauer 1 bis 10 Tage, Update alle 3 Stunden</div>
   <div class="load">
     <button class="btn" id="rf">Aktualisieren</button>
     <span class="sub" id="gen" style="margin:0"></span>
@@ -64,7 +81,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--bd);borde
   <p class="foot">Rein technische Analyse, keine Anlageberatung. Prüfe die Handelbarkeit bei Trade Republic selbst.</p>
 </main>
 <script>
-var D = null, F = {sig: "ALL", typ: "ALL", q: "", clean: false};
+var D = null, F = {sig: "SIG", typ: "ALL", q: "", clean: false, strong: false};
 var $ = function (s) { return document.querySelector(s); };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
 function num(n, d) { return Number(n).toLocaleString("de-DE", {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}); }
@@ -94,16 +111,17 @@ function render() {
   $("#ui").hidden = false;
   $("#bt").innerHTML = btPanel();
   var age = (Date.now() - new Date(D.generated).getTime()) / 36e5;
-  $("#gen").textContent = "Stand " + D.generated.replace("T", " ") + ", " + D.count + " Werte" + (age > 36 ? " (veraltet, neu scannen)" : "");
+  $("#gen").textContent = "Stand " + D.generated.replace("T", " ") + ", " + D.count + " Werte" + (age > 8 ? " (älter als 8 Stunden)" : "");
   var n = {KAUFEN: 0, VERKAUFEN: 0};
   D.items.forEach(function (i) { if (n[i.signal] !== undefined) n[i.signal]++; });
-  var defs = [["ALL", "Alle"], ["KAUFEN", "Kaufen (" + n.KAUFEN + ")"], ["VERKAUFEN", "Verkaufen (" + n.VERKAUFEN + ")"], ["Aktie", "Aktien"], ["Krypto", "Krypto"], ["CLEAN", "Ohne Warnung"]];
+  var defs = [["SIG", "Signale (" + (n.KAUFEN + n.VERKAUFEN) + ")"], ["KAUFEN", "Kaufen (" + n.KAUFEN + ")"], ["VERKAUFEN", "Verkaufen (" + n.VERKAUFEN + ")"], ["Aktie", "Aktien"], ["Krypto", "Krypto"], ["STARK", "Nur stark"], ["CLEAN", "Ohne Warnung"], ["ALLE", "Alle inkl. Halten"]];
   $("#chips").innerHTML = defs.map(function (d) {
-    var on = (d[0] === F.sig || d[0] === F.typ || (d[0] === "CLEAN" && F.clean)) || (d[0] === "ALL" && F.sig === "ALL" && F.typ === "ALL" && !F.clean);
+    var on = d[0] === F.sig || d[0] === F.typ || (d[0] === "CLEAN" && F.clean) || (d[0] === "STARK" && F.strong);
     return '<button class="chip' + (on ? " on" : "") + '" data-k="' + d[0] + '">' + d[1] + "</button>";
   }).join("");
   var rows = D.items.filter(function (i) {
-    if (F.sig !== "ALL" && i.signal !== F.sig) return false;
+    if (F.sig === "SIG") { if (i.signal === "HALTEN") return false; } else if (F.sig !== "ALLE" && i.signal !== F.sig) return false;
+    if (F.strong && Math.abs(i.score) < 40) return false;
     if (F.typ !== "ALL" && i.type !== F.typ) return false;
     if (F.clean && i.warnings && i.warnings.length) return false;
     var q = F.q.toLowerCase();
@@ -112,10 +130,13 @@ function render() {
   list.innerHTML = rows.slice(0, 150).map(function (i) {
     var left = i.score >= 0 ? 50 : 50 + i.score / 2, w = Math.abs(i.score) / 2;
     var col = i.score >= 0 ? "var(--buy)" : "var(--sell)";
-    return '<div class="card"><div class="top"><div><div class="nm">' + esc(i.name) + '</div><div class="tk">' + esc(i.ticker) + ", " + esc(i.type) + "</div></div>" +
-      '<div class="r"><span class="badge ' + i.signal + '">' + i.signal + "</span><div>" + m(i.price, i.cur) + " " + pc(i.chg1d) + "</div></div></div>" +
+    var lab = i.signal === "KAUFEN" ? "▲ KAUFEN" : i.signal === "VERKAUFEN" ? "▼ VERKAUFEN" : "● HALTEN";
+    if (i.signal !== "HALTEN") lab += Math.abs(i.score) >= 40 ? " · STARK" : " · MITTEL";
+    var lv = i.signal === "HALTEN" ? "" : '<div class="lv"><span>Stop <b>' + m(i.stop, i.cur) + "</b></span><span>Ziel <b>" + m(i.target, i.cur) + "</b></span><span>Haltedauer bis 10 Tage</span></div>";
+    return '<div class="card s-' + i.signal + '"><div class="top"><div><div class="nm">' + esc(i.name) + '</div><div class="tk">' + esc(i.ticker) + ", " + esc(i.type) + "</div></div>" +
+      '<div class="r"><span class="badge ' + i.signal + '">' + lab + "</span><div>" + m(i.price, i.cur) + " " + pc(i.chg1d) + "</div></div></div>" +
       '<div class="bar"><i style="left:' + left + "%;width:" + w + "%;background:" + col + '"></i></div>' +
-      '<div class="tags">Score ' + (i.score > 0 ? "+" : "") + i.score + ": " + esc(i.reasons.join(", ")) + "</div>" +
+      lv + '<div class="tags"><b>Score ' + (i.score > 0 ? "+" : "") + i.score + "</b>: " + esc(i.reasons.join(", ")) + "</div>" +
       (i.warnings && i.warnings.length ? '<div class="warn">⚠ ' + i.warnings.map(esc).join("<br>⚠ ") + "</div>" : "") +
       '<div class="det"><div><b>RSI</b>' + i.rsi + "</div><div><b>ADX</b>" + i.adx + "</div><div><b>Stochastik</b>" + i.stoch + "</div>" +
       "<div><b>CCI</b>" + i.cci + "</div><div><b>Bollinger %B</b>" + num(i.bbpb, 2) + "</div><div><b>ATR</b>" + num(i.atr_pct, 1) + " %</div>" +
@@ -126,16 +147,16 @@ function render() {
 
 function refresh() {
   fetch("results.json?t=" + Date.now()).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
-    .then(load).catch(function () { if (!D) $("#gen").textContent = "results.json noch nicht vorhanden"; });
+    .then(function (t) { try { if (D && JSON.parse(t).generated === D.generated) return; } catch (e) {} load(t); }).catch(function () { if (!D) $("#gen").textContent = "results.json noch nicht vorhanden"; });
 }
 $("#rf").addEventListener("click", refresh);
 $("#q").addEventListener("input", function (e) { F.q = e.target.value; render(); });
 $("#chips").addEventListener("click", function (e) {
   var k = e.target.getAttribute("data-k"); if (!k) return;
-  if (k === "ALL") { F.sig = "ALL"; F.typ = "ALL"; F.clean = false; }
-  else if (k === "CLEAN") { F.clean = !F.clean; }
+  if (k === "CLEAN") { F.clean = !F.clean; }
+  else if (k === "STARK") { F.strong = !F.strong; }
   else if (k === "Aktie" || k === "Krypto") { F.typ = F.typ === k ? "ALL" : k; }
-  else { F.sig = F.sig === k ? "ALL" : k; }
+  else { F.sig = k; }
   render();
 });
 $("#list").addEventListener("click", function (e) {
@@ -144,6 +165,9 @@ $("#list").addEventListener("click", function (e) {
 try { var s = localStorage.getItem("swing"); if (s) D = JSON.parse(s); } catch (e) {}
 render();
 refresh();
+setInterval(refresh, 10 * 60 * 1000);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 </script>
 </body>
 </html>
