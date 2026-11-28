@@ -1,0 +1,25 @@
+{
+  "name": "Swing-Signale",
+  "short_name": "Signale",
+  "lang": "de",
+  "description": "Swing-Trading-Signale mit Backtest, Haltedauer 1 bis 10 Tage",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
